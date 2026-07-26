@@ -1,0 +1,56 @@
+# One Argo CD Application per team, generated from teams/*.yaml. New team = one PR.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: namespace-vending
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: https://git.example.com/platform/eks-platform.git
+        revision: main
+        files:
+          - path: "teams/*.yaml"     # one element per team file
+  template:
+    metadata:
+      name: "ns-{{ .name }}"
+    spec:
+      project: platform
+      source:
+        repoURL: https://git.example.com/platform/eks-platform.git
+        targetRevision: main
+        path: 70-platform-apps/namespace-vending/template
+        helm:
+          # JSON is valid YAML, so toJson keeps lists/maps typed through the template
+          values: |
+            team: {{ .name }}
+            namespace: {{ index .namespaces 0 }}
+            costCenter: "{{ .costCenter }}"
+            accessGroup: {{ .name }}
+            serviceAccounts: {{ .serviceAccounts | toJson }}
+            quota: {{ .quota | toJson }}
+      destination:
+        server: https://kubernetes.default.svc
+      syncPolicy:
+        automated: { prune: true, selfHeal: true }
+        syncOptions: [ServerSideApply=true]
+---
+# Guardrail per team: Argo project constrained to the team namespace + safe resource kinds.
+# One per team (generate alongside vending or keep in config/); example for team-a:
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: team-a
+  namespace: argocd
+spec:
+  description: team-a self-service deployments
+  sourceRepos: ["https://git.example.com/team-a/*"]
+  destinations:
+    - { server: "https://kubernetes.default.svc", namespace: team-a }
+  namespaceResourceBlacklist:
+    - { group: "",        kind: ResourceQuota }      # tenants cannot lift their own fence
+    - { group: "",        kind: LimitRange }
+    - { group: cilium.io, kind: CiliumNetworkPolicy }
+  clusterResourceWhitelist: []                       # no cluster-scoped resources for tenants

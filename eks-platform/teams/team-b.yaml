@@ -1,0 +1,15 @@
+name: team-b
+namespaces: [team-b]
+costCenter: "CC-1002"
+accessRoleArn: arn:aws:iam::111111111111:role/adfs/team-b-eks
+appRoleName: team-b-app
+serviceAccounts: [app]
+dedicatedNodePool: false
+# Quota tier S
+quota:
+  requestsCpu: "10"
+  requestsMemory: 40Gi
+  limitsCpu: "20"
+  limitsMemory: 80Gi
+  pods: "60"
+  storage: 100Gi

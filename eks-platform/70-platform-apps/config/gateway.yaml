@@ -1,0 +1,56 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: envoy
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller
+---
+# Shared cluster Gateway — Cloud team owned. Teams attach HTTPRoute/GRPCRoute from their
+# own namespaces; they never touch this object.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: shared
+  namespace: gateway
+  annotations:
+    # gateway-shim: cert-manager creates/renews one Certificate per listener secret below
+    cert-manager.io/cluster-issuer: vault-issuer
+spec:
+  gatewayClassName: envoy
+  infrastructure:
+    parametersRef: { group: gateway.envoyproxy.io, kind: EnvoyProxy, name: nlb-config }
+  listeners:
+    - name: https
+      protocol: HTTPS
+      port: 443
+      hostname: "*.prod.example.internal"        # adjust per env/domain
+      tls:
+        mode: Terminate
+        certificateRefs: [{ name: wildcard-prod-tls }]   # issued by cert-manager from Vault
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels: { tenancy.example.com/routes-allowed: "true" }   # set by namespace vending
+---
+# NLB provisioning knobs for the Envoy fleet Service (consumed by AWS LBC)
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: nlb-config
+  namespace: gateway
+spec:
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyDeployment:
+        replicas: 3
+        pod:
+          tolerations: [{ key: dedicated, value: system, effect: NoSchedule }]
+          nodeSelector: { node-pool: system }
+      envoyService:
+        annotations:
+          service.beta.kubernetes.io/aws-load-balancer-type: external
+          service.beta.kubernetes.io/aws-load-balancer-scheme: internal          # or internet-facing
+          service.beta.kubernetes.io/aws-load-balancer-nlb-target-type: instance # overlay: instance targets
+        externalTrafficPolicy: Local          # preserves client IP, avoids extra node hop

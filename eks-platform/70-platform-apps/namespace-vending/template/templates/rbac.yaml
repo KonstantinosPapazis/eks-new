@@ -1,0 +1,24 @@
+# Team humans: namespace-admin inside their namespace, nothing outside it.
+# The group name matches kubernetesGroups on the team's EKS access entry (step 10).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ .Values.team }}-admin
+  namespace: {{ .Values.namespace }}
+subjects:
+  - kind: Group
+    name: {{ .Values.accessGroup }}
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: admin
+  apiGroup: rbac.authorization.k8s.io
+{{- range .Values.serviceAccounts }}
+---
+# Workload identity: Pod Identity association (created in step 10) binds this SA to the team IAM role.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ . }}
+  namespace: {{ $.Values.namespace }}
+{{- end }}

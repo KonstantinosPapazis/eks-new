@@ -1,0 +1,30 @@
+apiVersion: karpenter.sh/v1
+kind: NodePool
+metadata:
+  name: general
+spec:
+  template:
+    metadata:
+      labels: { node-pool: general }
+    spec:
+      nodeClassRef: { group: karpenter.k8s.aws, kind: EC2NodeClass, name: default }
+      # Gate scheduling until the Cilium agent is ready on the new node (agent removes the taint)
+      startupTaints:
+        - { key: node.cilium.io/agent-not-ready, value: "true", effect: NoExecute }
+      requirements:
+        - { key: karpenter.sh/capacity-type,                operator: In, values: [spot, on-demand] }
+        - { key: kubernetes.io/arch,                        operator: In, values: [amd64] }
+        - { key: karpenter.k8s.aws/instance-category,       operator: In, values: [c, m, r] }
+        - { key: karpenter.k8s.aws/instance-generation,     operator: Gt, values: ["5"] }
+        - { key: karpenter.k8s.aws/instance-cpu,            operator: In, values: ["4", "8", "16"] }
+      expireAfter: 720h
+  disruption:
+    consolidationPolicy: WhenEmptyOrUnderutilized
+    consolidateAfter: 1m
+    budgets:
+      - nodes: "10%"                                   # default voluntary-disruption rate
+      - nodes: "0"                                     # freeze drift/consolidation in business hours
+        schedule: "0 8 * * mon-fri"
+        duration: 10h
+        reasons: [Drifted, Underutilized]
+  limits: { cpu: "500", memory: 2000Gi }               # spend guardrail per pool

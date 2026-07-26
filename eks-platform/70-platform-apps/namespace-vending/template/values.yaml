@@ -1,0 +1,20 @@
+# Overridden per team by the ApplicationSet generator (from teams/*.yaml)
+team: team-a
+namespace: team-a
+costCenter: "CC-0000"
+accessGroup: team-a            # Kubernetes RBAC group set by the team's access entry
+serviceAccounts: [app]
+quota:
+  requestsCpu: "40"
+  requestsMemory: 160Gi
+  limitsCpu: "80"
+  limitsMemory: 320Gi
+  pods: "200"
+  storage: 500Gi
+limitRange:
+  defaultRequestCpu: 100m
+  defaultRequestMemory: 128Mi
+  defaultLimitCpu: "1"
+  defaultLimitMemory: 1Gi
+  maxCpu: "8"
+  maxMemory: 32Gi

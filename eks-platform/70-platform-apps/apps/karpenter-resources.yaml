@@ -1,0 +1,19 @@
+# Day-2 GitOps ownership of NodeClasses/NodePools (Terraform/kubectl applied them at first
+# boot in step 50; from here on, AMI bumps and pool changes are PRs to 50-karpenter-resources/).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: karpenter-resources
+  namespace: argocd
+  annotations: { argocd.argoproj.io/sync-wave: "1" }
+spec:
+  project: platform
+  source:
+    repoURL: https://git.example.com/platform/eks-platform.git
+    targetRevision: main
+    path: 50-karpenter-resources
+  destination:
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [ServerSideApply=true]

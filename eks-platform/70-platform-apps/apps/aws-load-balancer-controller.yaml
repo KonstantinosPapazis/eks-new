@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: aws-load-balancer-controller
+  namespace: argocd
+  annotations: { argocd.argoproj.io/sync-wave: "0" }
+spec:
+  project: platform
+  source:
+    repoURL: https://aws.github.io/eks-charts
+    chart: aws-load-balancer-controller
+    targetRevision: 3.4.2            # app v3.4.2, verified 2026-07-25
+    helm:
+      valuesObject:
+        clusterName: prod-euw1       # per-cluster value
+        serviceAccount:
+          create: true
+          name: aws-load-balancer-controller   # Pod Identity association from step 10
+        # Cilium overlay: the control plane cannot reach pod IPs — webhook must be host-networked
+        hostNetwork: true
+        # region + vpcId: set explicitly if IMDS discovery is restricted on your nodes
+        # region: eu-west-1
+        # vpcId: vpc-xxxxxxxx
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }

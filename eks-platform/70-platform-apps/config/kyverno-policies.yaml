@@ -1,0 +1,29 @@
+# Cluster guardrails. Enforce after the pilot phase (start in Audit).
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata: { name: tenant-guardrails }
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: require-team-labels
+      match: { any: [{ resources: { kinds: [Namespace], selector: { matchLabels: { tenancy.example.com/managed: "true" } } } }] }
+      validate:
+        message: "Team namespaces must carry team and cost-center labels."
+        pattern:
+          metadata:
+            labels: { tenancy.example.com/team: "?*", tenancy.example.com/cost-center: "?*" }
+    - name: disallow-host-namespaces
+      match: { any: [{ resources: { kinds: [Pod], namespaceSelector: { matchLabels: { tenancy.example.com/managed: "true" } } } }] }
+      validate:
+        message: "hostNetwork/hostPID/hostIPC are not allowed in tenant namespaces."
+        pattern:
+          spec: { =(hostNetwork): "false", =(hostPID): "false", =(hostIPC): "false" }
+    - name: restrict-image-registries
+      match: { any: [{ resources: { kinds: [Pod], namespaceSelector: { matchLabels: { tenancy.example.com/managed: "true" } } } }] }
+      validate:
+        message: "Images must come from the company ECR."
+        pattern:
+          spec:
+            containers:
+              - image: "111111111111.dkr.ecr.*.amazonaws.com/*"

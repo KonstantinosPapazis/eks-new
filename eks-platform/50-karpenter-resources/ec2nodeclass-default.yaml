@@ -1,0 +1,22 @@
+apiVersion: karpenter.k8s.aws/v1
+kind: EC2NodeClass
+metadata:
+  name: default
+spec:
+  # Pin the AMI release; bumps roll out via Karpenter drift (test in dev first). Never @latest.
+  amiSelectorTerms:
+    - alias: al2023@v20260710
+  role: KarpenterNodeRole-prod-euw1          # created in 40-karpenter
+  subnetSelectorTerms:
+    - tags: { "karpenter.sh/discovery": "prod-euw1" }
+  securityGroupSelectorTerms:
+    - tags: { "karpenter.sh/discovery": "prod-euw1" }
+  metadataOptions:
+    httpTokens: required                     # IMDSv2
+    httpPutResponseHopLimit: 2
+  blockDeviceMappings:
+    - deviceName: /dev/xvda
+      ebs: { volumeSize: 100Gi, volumeType: gp3, encrypted: true }
+  tags:
+    environment: prod
+    managed-by: karpenter

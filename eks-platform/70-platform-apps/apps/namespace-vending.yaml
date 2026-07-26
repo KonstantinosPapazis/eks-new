@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: namespace-vending
+  namespace: argocd
+  annotations: { argocd.argoproj.io/sync-wave: "3" }
+spec:
+  project: platform
+  source:
+    repoURL: https://git.example.com/platform/eks-platform.git
+    targetRevision: main
+    path: 70-platform-apps/namespace-vending
+    directory: { recurse: false }    # only the ApplicationSet + AppProjects at folder root
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }

@@ -1,0 +1,38 @@
+# Path A (recommended, if Vault runs a PKI secrets engine): cert-manager issues + renews.
+# Replaces the daily certificate Lambda entirely.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: vault-issuer
+spec:
+  vault:
+    server: https://vault.example.internal:8200
+    path: pki_int/sign/eks-prod              # Vault PKI role
+    caBundleSecretRef: { name: vault-ca, key: ca.crt }
+    auth:
+      # JWT/OIDC against the EKS OIDC issuer — short-lived SA tokens, nothing stored.
+      # (Vault side: enable jwt auth with oidc_discovery_url = the cluster's OIDC issuer URL.)
+      jwt:
+        path: jwt-eks-prod
+        role: cert-manager
+        serviceAccountRef: { name: cert-manager }
+---
+# Path B (only if the Vault entry is a STATIC/imported cert in KV, not PKI-issued):
+# delete the ClusterIssuer above, remove the cert-manager annotation from the Gateway,
+# and sync the cert with External Secrets instead. Rotation in Vault propagates on refresh.
+# apiVersion: external-secrets.io/v1
+# kind: ExternalSecret
+# metadata: { name: wildcard-prod-tls, namespace: gateway }
+# spec:
+#   refreshInterval: 1h
+#   secretStoreRef: { kind: ClusterSecretStore, name: vault-kv }
+#   target:
+#     name: wildcard-prod-tls
+#     template:
+#       type: kubernetes.io/tls
+#       data:
+#         tls.crt: "{{ .cert }}"
+#         tls.key: "{{ .key }}"
+#   data:
+#     - { secretKey: cert, remoteRef: { key: certificates/prod-wildcard, property: certificate } }
+#     - { secretKey: key,  remoteRef: { key: certificates/prod-wildcard, property: private_key } }

@@ -1,0 +1,22 @@
+# Default-deny with the four standing allowances. Cross-team traffic = explicit PR-reviewed policy.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: baseline
+  namespace: {{ .Values.namespace }}
+spec:
+  endpointSelector: {}
+  ingress:
+    - fromEndpoints:
+        - {}                                                        # intra-namespace
+        - matchLabels: { io.kubernetes.pod.namespace: gateway }     # shared Gateway (Envoy)
+        - matchLabels: { io.kubernetes.pod.namespace: datadog }     # agent checks/scraping
+  egress:
+    - toEndpoints:
+        - {}                                                        # intra-namespace
+    - toEndpoints:
+        - matchLabels: { io.kubernetes.pod.namespace: kube-system, k8s-app: kube-dns }
+      toPorts:
+        - ports: [{ port: "53", protocol: ANY }]
+    - toEntities: [world, host]                                     # S3/RDS/on-prem via node SNAT;
+                                                                    # tighten per-team with toFQDNs/toCIDR

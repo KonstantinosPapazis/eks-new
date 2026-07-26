@@ -1,0 +1,25 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: envoy-gateway
+  namespace: argocd
+  annotations: { argocd.argoproj.io/sync-wave: "0" }
+spec:
+  project: platform
+  source:
+    repoURL: registry-1.docker.io/envoyproxy
+    chart: gateway-helm
+    targetRevision: v1.8.3          # verified 2026-07-25; bundles Gateway API CRDs v1.5.1
+    helm:
+      valuesObject:
+        deployment:
+          envoyGateway:
+            resources: { requests: { cpu: 200m, memory: 256Mi } }
+        # crds.enabled=true (default): installs Gateway API + Envoy Gateway CRDs
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: envoy-gateway-system
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]   # SSA: large CRDs
+# GatewayClass lives in 70-platform-apps/config/ (wave 3) — the CRDs must exist first.

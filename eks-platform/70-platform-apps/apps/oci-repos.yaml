@@ -1,0 +1,12 @@
+# Registers the OCI Helm registries Argo CD pulls from (required for OCI sources).
+apiVersion: v1
+kind: Secret
+metadata:
+  name: repo-envoyproxy-oci
+  namespace: argocd
+  labels: { argocd.argoproj.io/secret-type: repository }
+stringData:
+  name: envoyproxy
+  type: helm
+  enableOCI: "true"
+  url: registry-1.docker.io/envoyproxy

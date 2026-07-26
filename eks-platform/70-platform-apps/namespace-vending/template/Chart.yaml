@@ -1,0 +1,4 @@
+apiVersion: v2
+name: team-namespace
+description: Namespace-as-a-service — everything a team namespace must contain, stamped from teams/*.yaml
+version: 1.0.0

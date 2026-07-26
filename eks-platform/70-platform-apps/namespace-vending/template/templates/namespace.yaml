@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ .Values.namespace }}
+  labels:
+    tenancy.example.com/managed: "true"
+    tenancy.example.com/team: {{ .Values.team }}
+    tenancy.example.com/cost-center: {{ .Values.costCenter | quote }}
+    tenancy.example.com/routes-allowed: "true"     # lets HTTPRoutes here attach to the shared Gateway
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/warn: restricted

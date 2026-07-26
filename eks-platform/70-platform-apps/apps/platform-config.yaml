@@ -1,0 +1,20 @@
+# Raw platform manifests: shared Gateway + EnvoyProxy NLB config, Vault ClusterIssuer,
+# Kyverno policies, priority classes. Applied last — everything they reference exists.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-config
+  namespace: argocd
+  annotations: { argocd.argoproj.io/sync-wave: "3" }
+spec:
+  project: platform
+  source:
+    repoURL: https://git.example.com/platform/eks-platform.git
+    targetRevision: main
+    path: 70-platform-apps/config
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: gateway
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]

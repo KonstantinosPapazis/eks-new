@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: external-dns
+  namespace: argocd
+  annotations: { argocd.argoproj.io/sync-wave: "1" }
+spec:
+  project: platform
+  source:
+    repoURL: https://kubernetes-sigs.github.io/external-dns/
+    chart: external-dns
+    targetRevision: 1.21.1           # app v0.21.0, verified 2026-07-25
+    helm:
+      valuesObject:
+        provider: { name: aws }
+        serviceAccount:
+          create: true
+          name: external-dns         # Pod Identity association from step 10
+        sources: [gateway-httproute, gateway-grpcroute, service]
+        txtOwnerId: prod-euw1        # per-cluster value
+        policy: sync
+        # domainFilters: [prod.example.internal]
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: external-dns
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]

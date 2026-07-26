@@ -1,0 +1,403 @@
+<mxfile host="app.diagrams.net" modified="2026-07-25T00:00:00.000Z" agent="Claude" version="24.0.0" type="device">
+  <diagram id="page-topology" name="1 - Global Topology">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title1" value="ECS → EKS Target Topology — 12 EKS clusters (4 regions × dev/staging/prod) replacing 100+ ECS clusters" style="text;html=1;fontSize=18;fontStyle=1;fontColor=#232F3E;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="10" width="1200" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- External: engineers, IdP, Vault -->
+        <mxCell id="engineers" value="Engineers&#10;(per team)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3D;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;shape=mxgraph.aws4.users;" vertex="1" parent="1">
+          <mxGeometry x="70" y="120" width="70" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="idp" value="Corporate IdP&#10;(SAML / OIDC federation)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#545B64;fontSize=12;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="40" y="280" width="150" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="vault1" value="HashiCorp Vault&#10;(PKI / KV — cert source of truth)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEC6E;strokeColor=#B8A200;fontSize=12;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="40" y="640" width="150" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- AWS Cloud -->
+        <mxCell id="awscloud" value="AWS Cloud" style="outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=13;fontStyle=1;container=0;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_aws_cloud_alt;strokeColor=#232F3E;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#232F3E;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="280" y="60" width="1280" height="880" as="geometry" />
+        </mxCell>
+
+        <!-- Shared services row -->
+        <mxCell id="iamroles" value="IAM — federated team roles&#10;(one role per team per env)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=#F54749;gradientDirection=north;fillColor=#C7131F;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.identity_and_access_management;" vertex="1" parent="1">
+          <mxGeometry x="340" y="120" width="66" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="r53" value="Route 53&#10;(external-dns managed)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=#945DF2;gradientDirection=north;fillColor=#5A30B5;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.route_53;" vertex="1" parent="1">
+          <mxGeometry x="560" y="120" width="66" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="ecr" value="ECR&#10;(shared registry)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=#F78E04;gradientDirection=north;fillColor=#D05C17;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.elastic_container_registry;" vertex="1" parent="1">
+          <mxGeometry x="760" y="120" width="66" height="66" as="geometry" />
+        </mxCell>
+
+        <!-- Dev account -->
+        <mxCell id="devacct" value="Dev Account" style="outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=13;fontStyle=1;container=0;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_account;strokeColor=#CD2264;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#CD2264;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="320" y="280" width="580" height="600" as="geometry" />
+        </mxCell>
+        <mxCell id="devregion" value="Region (replicated ×4: 4 regions in use)" style="outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=0;container=0;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_region;strokeColor=#00A4A6;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#147EBA;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="350" y="340" width="520" height="500" as="geometry" />
+        </mxCell>
+        <mxCell id="devvpc" value="VPC — nodes only; pods on Cilium overlay CIDR (no VPC IPs)" style="outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;container=0;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_vpc2;strokeColor=#8C4FFF;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#8C4FFF;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="380" y="400" width="460" height="410" as="geometry" />
+        </mxCell>
+        <mxCell id="deveks" value="EKS — dev&#10;(all teams, namespace-isolated)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=#F78E04;gradientDirection=north;fillColor=#D05C17;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.eks;" vertex="1" parent="1">
+          <mxGeometry x="560" y="480" width="78" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="devns" value="ns: team-a · ns: team-b · ns: team-c … (25+ teams)&#10;ResourceQuota + LimitRange + NetworkPolicy per namespace" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=none;strokeColor=#ED7100;fontSize=11;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="430" y="620" width="360" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="devnlb" value="NLB (per env)&#10;→ in-cluster Gateway" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=#945DF2;gradientDirection=north;fillColor=#5A30B5;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.network_load_balancer;" vertex="1" parent="1">
+          <mxGeometry x="430" y="480" width="66" height="66" as="geometry" />
+        </mxCell>
+
+        <!-- Prod account -->
+        <mxCell id="prodacct" value="Prod Account" style="outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=13;fontStyle=1;container=0;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_account;strokeColor=#CD2264;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#CD2264;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="940" y="280" width="580" height="600" as="geometry" />
+        </mxCell>
+        <mxCell id="prodregion" value="Region (replicated ×4: 4 regions in use)" style="outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=0;container=0;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_region;strokeColor=#00A4A6;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#147EBA;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="970" y="340" width="520" height="500" as="geometry" />
+        </mxCell>
+        <mxCell id="stagevpc" value="VPC — staging" style="outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;container=0;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_vpc2;strokeColor=#8C4FFF;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#8C4FFF;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="400" width="460" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="stageeks" value="EKS — staging" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=#F78E04;gradientDirection=north;fillColor=#D05C17;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.eks;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="450" width="78" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="prodvpc" value="VPC — prod" style="outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;container=0;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_vpc2;strokeColor=#8C4FFF;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#8C4FFF;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="620" width="460" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="prodeks" value="EKS — prod" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=#F78E04;gradientDirection=north;fillColor=#D05C17;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.eks;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="670" width="78" height="78" as="geometry" />
+        </mxCell>
+
+        <!-- Edges -->
+        <mxCell id="e1" value="SSO login" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#545B64;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="engineers" target="idp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="assume federated team role" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#545B64;fontSize=11;" edge="1" parent="1" source="idp" target="iamroles">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="EKS access entry → k8s RBAC group → team namespaces" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#545B64;fontSize=11;dashed=1;" edge="1" parent="1" source="iamroles" target="deveks">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="access entries (staging / prod)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#545B64;fontSize=11;dashed=1;" edge="1" parent="1" source="iamroles" target="stageeks">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="920" y="153" />
+              <mxPoint x="920" y="430" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="cert-manager: issue / renew TLS from Vault PKI (replaces daily Lambda)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8A200;fontSize=11;dashed=1;" edge="1" parent="1" source="vault1" target="deveks">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="240" y="675" />
+              <mxPoint x="240" y="560" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8A200;fontSize=11;dashed=1;" edge="1" parent="1" source="vault1" target="prodeks">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="115" y="900" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="115" y="960" />
+              <mxPoint x="1229" y="960" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="page-cluster" name="2 - In-Cluster Architecture">
+    <mxGraphModel dx="1800" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="1250" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title2" value="EKS Cluster Internals — one cluster per env per region (shown: prod, eu-west-1)" style="text;html=1;fontSize=18;fontStyle=1;fontColor=#232F3E;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="10" width="1200" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- External actors -->
+        <mxCell id="clients" value="Clients&#10;(HTTPS / gRPC)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3D;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;shape=mxgraph.aws4.users;" vertex="1" parent="1">
+          <mxGeometry x="80" y="120" width="70" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="r53b" value="Route 53" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=#945DF2;gradientDirection=north;fillColor=#5A30B5;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.route_53;" vertex="1" parent="1">
+          <mxGeometry x="82" y="300" width="66" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="vault2" value="HashiCorp Vault&#10;PKI engine (or KV for imported certs)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEC6E;strokeColor=#B8A200;fontSize=12;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="40" y="480" width="160" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="iam2" value="IAM&#10;team app roles (shared via Pod Identity + ABAC session tags)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=#F54749;gradientDirection=north;fillColor=#C7131F;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.identity_and_access_management;" vertex="1" parent="1">
+          <mxGeometry x="82" y="680" width="66" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="eng2" value="Engineer&#10;(federated team role)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3D;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;shape=mxgraph.aws4.users;" vertex="1" parent="1">
+          <mxGeometry x="80" y="920" width="70" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- VPC -->
+        <mxCell id="vpc2" value="VPC — nodes only; pod IPs from Cilium overlay pool (zero VPC IP consumption); pod egress to S3/RDS/on-prem = SNAT to node IP" style="outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=13;fontStyle=1;container=0;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_vpc2;strokeColor=#8C4FFF;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#8C4FFF;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="280" y="60" width="1480" height="1140" as="geometry" />
+        </mxCell>
+
+        <mxCell id="subnets" value="Subnets (3 AZs)" style="rounded=0;whiteSpace=wrap;html=1;dashed=1;fillColor=none;strokeColor=#00A4A6;verticalAlign=top;align=left;spacingLeft=8;fontSize=12;fontColor=#147EBA;" vertex="1" parent="1">
+          <mxGeometry x="310" y="120" width="200" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="nlb2" value="NLB&#10;TCP/TLS passthrough&#10;proxy protocol v2" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=#945DF2;gradientDirection=north;fillColor=#5A30B5;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.network_load_balancer;" vertex="1" parent="1">
+          <mxGeometry x="375" y="160" width="70" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- EKS cluster box -->
+        <mxCell id="ekscluster" value="EKS cluster — prod (Kubernetes 1.33+)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#ED7100;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=12;spacingTop=4;fontSize=14;fontStyle=1;fontColor=#ED7100;" vertex="1" parent="1">
+          <mxGeometry x="560" y="110" width="1160" height="1060" as="geometry" />
+        </mxCell>
+
+        <!-- platform namespaces -->
+        <mxCell id="platformns" value="Platform namespaces (kube-system, argocd, cert-manager, gateway, monitoring) — managed by Cloud team via GitOps" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#F2F6FF;strokeColor=#3334B9;verticalAlign=top;align=left;spacingLeft=8;spacingTop=4;fontSize=12;fontColor=#3334B9;" vertex="1" parent="1">
+          <mxGeometry x="590" y="150" width="1100" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="cilium" value="Cilium CNI — VXLAN overlay&#10;cluster-pool IPAM (e.g. 10.244.0.0/16, non-VPC) · egress SNAT to node IP&#10;kube-proxy replacement · NetworkPolicy (CIDR/FQDN) · Hubble" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="610" y="190" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="certmgr" value="cert-manager&#10;Vault issuer (PKI)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="830" y="190" width="150" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="extdns" value="external-dns&#10;→ Route 53 records" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="190" width="150" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="karpenter" value="Karpenter&#10;NodePools / EC2NodeClass" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1170" y="190" width="160" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="argocd" value="Argo CD&#10;app-of-apps + ApplicationSets" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1350" y="190" width="160" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="podidagent" value="EKS Pod Identity Agent&#10;(EKS add-on, DaemonSet)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1530" y="190" width="150" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="awslbc" value="AWS Load Balancer Controller&#10;(provisions the NLB)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="610" y="280" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="coredns" value="CoreDNS · metrics-server" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="830" y="280" width="150" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="obs" value="Datadog&#10;node-agent DaemonSet + Cluster Agent" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="280" width="150" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="kyverno" value="Kyverno / policies&#10;(defaults: quotas, netpol, labels)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1170" y="280" width="160" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- gateway namespace -->
+        <mxCell id="gwns" value="namespace: gateway (Cloud team owned)" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#FFF7E6;strokeColor=#D79B00;verticalAlign=top;align=left;spacingLeft=8;spacingTop=4;fontSize=12;fontColor=#B46504;" vertex="1" parent="1">
+          <mxGeometry x="590" y="410" width="460" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="gateway" value="Envoy Gateway (Gateway API)&#10;TLS termination · HTTP/2 · gRPC&#10;host-header routing · PROXY protocol v2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="610" y="450" width="270" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="tlssecret" value="TLS secrets&#10;(issued/renewed by cert-manager from Vault)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="610" y="550" width="270" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="gwnote" value="One shared Gateway per cluster.&#10;Teams attach HTTPRoute / GRPCRoute&#10;from their own namespaces&#10;(ReferenceGrant-controlled)." style="text;html=1;fontSize=11;fontColor=#666666;align=left;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="900" y="450" width="140" height="160" as="geometry" />
+        </mxCell>
+
+        <!-- team namespaces -->
+        <mxCell id="teamans" value="namespace: team-a" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#E8F5E9;strokeColor=#4C9A4C;verticalAlign=top;align=left;spacingLeft=8;spacingTop=4;fontSize=12;fontStyle=1;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="590" y="670" width="500" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="taroutes" value="HTTPRoute / GRPCRoute&#10;(host: api.team-a.example.com)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4C9A4C;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="610" y="710" width="210" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="tadeploy" value="Deployments / Pods&#10;serviceAccount: team-a-app" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4C9A4C;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="610" y="780" width="210" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="taguard" value="ResourceQuota · LimitRange&#10;CiliumNetworkPolicy (default-deny)&#10;RBAC: team-a group = ns admin" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4C9A4C;dashed=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="850" y="710" width="220" height="130" as="geometry" />
+        </mxCell>
+
+        <mxCell id="teambns" value="namespace: team-b (same pattern — repeated for 25+ teams)" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#E8F5E9;strokeColor=#4C9A4C;verticalAlign=top;align=left;spacingLeft=8;spacingTop=4;fontSize=12;fontStyle=1;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="590" y="920" width="500" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="tbdeploy" value="Routes · Deployments · SA · Quotas · NetPol" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4C9A4C;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="610" y="960" width="300" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Nodes / Karpenter -->
+        <mxCell id="nodes" value="Data plane — EC2 nodes provisioned by Karpenter" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#FFF3E6;strokeColor=#ED7100;verticalAlign=top;align=left;spacingLeft=8;spacingTop=4;fontSize=12;fontColor=#B46504;" vertex="1" parent="1">
+          <mxGeometry x="1170" y="670" width="520" height="370" as="geometry" />
+        </mxCell>
+        <mxCell id="ec2a" value="NodePool: general&#10;(on-demand + spot, consolidation)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=#F78E04;gradientDirection=north;fillColor=#D05C17;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ec2;" vertex="1" parent="1">
+          <mxGeometry x="1220" y="730" width="66" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="ec2b" value="NodePool: system&#10;(critical add-ons, on-demand)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=#F78E04;gradientDirection=north;fillColor=#D05C17;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ec2;" vertex="1" parent="1">
+          <mxGeometry x="1420" y="730" width="66" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="ec2c" value="NodePool: team-dedicated (optional)&#10;taints + nodeSelector for noisy/special workloads" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=#F78E04;gradientDirection=north;fillColor=#D05C17;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ec2;" vertex="1" parent="1">
+          <mxGeometry x="1220" y="890" width="66" height="66" as="geometry" />
+        </mxCell>
+
+        <!-- Edges -->
+        <mxCell id="f1" value="DNS lookup" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#545B64;fontSize=11;dashed=1;" edge="1" parent="1" source="clients" target="r53b">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f2" value="HTTPS / gRPC (HTTP/2)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#232F3E;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="clients" target="nlb2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f3" value="TCP passthrough (instance targets, externalTrafficPolicy: Local)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#232F3E;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="nlb2" target="gateway">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="410" y="490" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f4" value="route by host header" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2E7D32;strokeWidth=2;fontSize=11;exitX=0.25;exitY=1;" edge="1" parent="1" source="gateway" target="tadeploy">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f5" value="gRPC route" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2E7D32;strokeWidth=2;fontSize=11;exitX=0.1;exitY=1;" edge="1" parent="1" source="gateway" target="tbdeploy">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="637" y="650" />
+              <mxPoint x="575" y="650" />
+              <mxPoint x="575" y="985" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f6" value="issue / renew (Vault PKI, k8s auth)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8A200;fontSize=11;dashed=1;" edge="1" parent="1" source="vault2" target="certmgr">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="240" y="515" />
+              <mxPoint x="240" y="90" />
+              <mxPoint x="905" y="90" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f7" value="writes / renews" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#82B366;fontSize=11;dashed=1;" edge="1" parent="1" source="certmgr" target="tlssecret">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f8" value="listener certificateRef" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#82B366;fontSize=11;dashed=1;" edge="1" parent="1" source="tlssecret" target="gateway">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f9" value="A/AAAA records for Gateway hostnames" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#5A30B5;fontSize=11;dashed=1;" edge="1" parent="1" source="extdns" target="r53b">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1075" y="70" />
+              <mxPoint x="115" y="70" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f10" value="creates / manages" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#6C8EBF;fontSize=11;dashed=1;" edge="1" parent="1" source="awslbc" target="nlb2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f11" value="launch / consolidate nodes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#D79B00;fontSize=11;dashed=1;" edge="1" parent="1" source="karpenter" target="nodes">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1250" y="380" />
+              <mxPoint x="1740" y="380" />
+              <mxPoint x="1740" y="700" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f12" value="SA token exchange → temporary AWS credentials (session tags: cluster / ns / SA)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#C7131F;fontSize=11;dashed=1;exitX=0;exitY=0.5;" edge="1" parent="1" source="tadeploy" target="iam2">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="540" y="810" />
+              <mxPoint x="540" y="713" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f13" value="kubectl — access entry maps role → group &quot;team-a&quot; → RBAC in ns team-a only" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#545B64;fontSize=11;" edge="1" parent="1" source="eng2" target="teamans">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="115" y="1100" />
+              <mxPoint x="500" y="1100" />
+              <mxPoint x="500" y="780" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="page-gitops" name="3 - Provisioning &amp; GitOps">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="950" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title3" value="Provisioning &amp; Deployment Model — Terraform for infrastructure, Argo CD (GitOps) for everything in-cluster" style="text;html=1;fontSize=18;fontStyle=1;fontColor=#232F3E;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="10" width="1300" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 1: Terraform -->
+        <mxCell id="l1" value="Layer 1 — Terraform (Cloud team, per cluster)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE7F6;strokeColor=#7B1FA2;verticalAlign=top;align=left;spacingLeft=8;spacingTop=4;fontSize=13;fontStyle=1;fontColor=#7B1FA2;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="440" height="620" as="geometry" />
+        </mxCell>
+        <mxCell id="tfrepo" value="infra repo (Terraform)&#10;one root module per cluster, thin wrapper&#10;around a shared &quot;eks-platform&quot; module" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7B1FA2;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="70" y="130" width="380" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="tfout" value="Creates:&#10;• VPC, subnets, endpoints&#10;• EKS cluster + access entries (team roles → groups)&#10;• EKS add-ons: Pod Identity agent, CoreDNS, kube-proxy off (Cilium)&#10;• Karpenter controller infra (IAM, SQS interruption queue)&#10;• IAM roles for platform components + team app roles&#10;• Pod Identity associations (per team, via teams.yaml)&#10;• Argo CD bootstrap (Helm release) — the ONLY Helm in TF" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7B1FA2;align=left;spacingLeft=8;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="70" y="220" width="380" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="teamsyaml" value="teams.yaml (single source of truth per cluster)&#10;team name → namespaces, quota tier, IAM role,&#10;RBAC group, cost tags&#10;consumed by BOTH Terraform and Argo CD" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F9A825;align=left;spacingLeft=8;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="70" y="430" width="380" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="tfnote" value="CI: plan on PR, apply on merge&#10;(Atlantis / TF Cloud / pipelines)" style="text;html=1;fontSize=11;fontColor=#666666;align=left;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="70" y="560" width="380" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 2: ArgoCD platform -->
+        <mxCell id="l2" value="Layer 2 — Platform GitOps (Cloud team, one repo for ALL clusters)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE;strokeColor=#C62828;verticalAlign=top;align=left;spacingLeft=8;spacingTop=4;fontSize=13;fontStyle=1;fontColor=#C62828;" vertex="1" parent="1">
+          <mxGeometry x="560" y="80" width="480" height="620" as="geometry" />
+        </mxCell>
+        <mxCell id="platrepo" value="platform repo&#10;Helm/Kustomize values per env — dev → staging → prod promotion" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#C62828;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="590" y="130" width="420" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="appofapps" value="Argo CD app-of-apps → core add-ons:&#10;Cilium · Karpenter NodePools · cert-manager (+Vault issuer)&#10;Gateway + listeners · external-dns · AWS LBC&#10;observability · Kyverno policies" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#C62828;align=left;spacingLeft=8;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="590" y="210" width="420" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="nsvending" value="Namespace vending (ApplicationSet over teams.yaml):&#10;per team → Namespace · ResourceQuota · LimitRange&#10;· default-deny CiliumNetworkPolicy · RoleBindings&#10;· ServiceAccounts · ReferenceGrant for routes&#10;New team = one PR to teams.yaml" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#C62828;align=left;spacingLeft=8;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="590" y="340" width="420" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="argonote" value="One Argo CD per cluster (recommended) — no cross-cluster&#10;blast radius, no central SPOF; same repo, per-cluster values." style="text;html=1;fontSize=11;fontColor=#666666;align=left;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="590" y="490" width="420" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 3: team apps -->
+        <mxCell id="l3" value="Layer 3 — Team application GitOps (self-service)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;verticalAlign=top;align=left;spacingLeft=8;spacingTop=4;fontSize=13;fontStyle=1;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="80" width="440" height="620" as="geometry" />
+        </mxCell>
+        <mxCell id="teamrepo" value="team app repos / manifests&#10;(Helm chart or Kustomize per service)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2E7D32;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="130" width="380" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="appsets" value="ApplicationSet per team&#10;Argo Applications scoped to the team&#39;s namespace&#10;(AppProject = guardrail: allowed ns + resource kinds)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2E7D32;align=left;spacingLeft=8;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="210" width="380" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="teamdeploy" value="Deployments · Services · HTTPRoute/GRPCRoute&#10;· SA (bound to team IAM role via Pod Identity)&#10;CI builds image → ECR → bump tag in Git → Argo syncs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2E7D32;align=left;spacingLeft=8;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="310" width="380" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- Edges -->
+        <mxCell id="g1" value="bootstraps Argo CD, then hands over" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#545B64;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="l1" target="l2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="g2" value="platform manages team onboarding&#10;→ teams deploy self-service" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#545B64;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="l2" target="l3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="g3" value="read by both layers" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#F9A825;fontSize=11;dashed=1;" edge="1" parent="1" source="teamsyaml" target="nsvending">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="legend" value="Ownership summary — Cloud team: Layers 1–2 (Terraform + platform GitOps). Product teams: Layer 3 only (their namespace, their routes, their apps). Nobody clicks in the console." style="text;html=1;fontSize=12;fontStyle=2;fontColor=#232F3E;align=left;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="40" y="740" width="1520" height="30" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

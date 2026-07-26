@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cert-manager
+  namespace: argocd
+  annotations: { argocd.argoproj.io/sync-wave: "1" }   # after Envoy Gateway (Gateway API CRDs)
+spec:
+  project: platform
+  source:
+    repoURL: https://charts.jetstack.io
+    chart: cert-manager
+    targetRevision: 1.21.0           # verified 2026-07-25
+    helm:
+      valuesObject:
+        crds: { enabled: true }
+        config:
+          enableGatewayAPI: true     # gateway-shim: Certificates auto-created from Gateway annotations
+        # Cilium overlay: webhook must be reachable by the control plane
+        webhook:
+          hostNetwork: true
+          securePort: 10260          # avoid clashing with node services on hostNetwork
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cert-manager
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]

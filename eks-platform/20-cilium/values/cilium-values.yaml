@@ -1,0 +1,44 @@
+cluster:
+  name: ${cluster_name}
+
+cni:
+  install: true
+  exclusive: true            # Cilium owns the node CNI config (no VPC CNI ever installed)
+
+ipam:
+  mode: cluster-pool
+  operator:
+    clusterPoolIPv4PodCIDRList: ["${pod_cidr}"]   # overlay: zero VPC IP consumption by pods
+# routingMode default = tunnel (VXLAN). Pod egress to VPC/on-prem is SNAT'd to the node IP.
+
+kubeProxyReplacement: true
+# Mandatory with no kube-proxy: Cilium must reach the API server directly
+k8sServiceHost: ${k8s_service_host}
+k8sServicePort: 443
+
+# New Karpenter/MNG nodes carry the startup taint node.cilium.io/agent-not-ready=true:NoExecute;
+# the agent removes it once ready (see 30-* and 50-*).
+
+envoy:
+  enabled: true              # dedicated Envoy DaemonSet (default for new installs since 1.16)
+
+hubble:
+  enabled: true
+  metrics:
+    enabled:
+      - flow:labelsContext=source_namespace,destination_namespace,traffic_direction
+      - dns
+      - drop
+  relay:
+    enabled: true
+  ui:
+    enabled: false           # enable later behind SSO if wanted
+
+operator:
+  replicas: 2
+  tolerations:
+    - { key: node.cilium.io/agent-not-ready, operator: Exists }
+    - { key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute }
+
+prometheus:
+  enabled: true              # scraped by Datadog (openmetrics) / kept for Hubble metrics

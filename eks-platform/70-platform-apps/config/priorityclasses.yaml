@@ -1,0 +1,18 @@
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata: { name: platform-critical }
+value: 100000
+description: Platform components (gateway, cert-manager, karpenter, datadog, argocd)
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata: { name: team-production }
+value: 10000
+globalDefault: true
+description: Default for tenant workloads
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata: { name: team-batch }
+value: 1000
+description: Preemptible batch/cron workloads

@@ -1,0 +1,38 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: datadog
+  namespace: argocd
+  annotations: { argocd.argoproj.io/sync-wave: "2" }
+spec:
+  project: platform
+  source:
+    repoURL: https://helm.datadoghq.com
+    chart: datadog
+    targetRevision: 3.231.7          # agent 7.81.x, verified 2026-07-25
+    # Note: Datadog now recommends the Datadog Operator as install path; the Helm chart
+    # remains fully supported and keeps this platform single-toolchain. Revisit if the
+    # company standardises on the Operator.
+    helm:
+      valuesObject:
+        datadog:
+          apiKeyExistingSecret: datadog-secret   # synced from Vault/ASM via ExternalSecret
+          site: datadoghq.eu                     # adjust
+          clusterName: prod-euw1                 # per-cluster value
+          kubeStateMetricsEnabled: false
+          kubeStateMetricsCore: { enabled: true }
+          logs: { enabled: true, containerCollectAll: true }
+          apm: { socketEnabled: true }           # traces via UDS hostPath — CNI-agnostic
+        agents:
+          tolerations:                            # node agent runs on EVERY node
+            - operator: Exists
+        clusterAgent:
+          replicas: 2
+          # Cilium overlay: admission controller webhook must be reachable by control plane
+          useHostNetwork: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: datadog
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]

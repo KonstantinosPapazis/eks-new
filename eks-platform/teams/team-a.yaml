@@ -1,0 +1,24 @@
+# One file per team — the whole onboarding contract. New team = new file (one PR).
+# Read by: 10-cluster (access entry, team IAM role, Pod Identity associations)
+#          70-platform-apps/namespace-vending (namespace, quota, RBAC, netpol, SAs)
+name: team-a
+namespaces: [team-a]
+costCenter: "CC-1001"
+
+# Humans (ADFS-federated role) -> access entry -> RBAC group "team-a"
+accessRoleArn: arn:aws:iam::111111111111:role/adfs/team-a-eks
+
+# Pods: one IAM role per team via EKS Pod Identity; these SAs get the association in each namespace
+appRoleName: team-a-app
+serviceAccounts: [app]
+
+dedicatedNodePool: false
+
+# Quota tier M (explicit values — reviewable in the PR; conventions in root README)
+quota:
+  requestsCpu: "40"
+  requestsMemory: 160Gi
+  limitsCpu: "80"
+  limitsMemory: 320Gi
+  pods: "200"
+  storage: 500Gi
